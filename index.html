@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML & CSS Quiz</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@200;400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="glow-orb orb-1" aria-hidden="true"></div>
+  <div class="glow-orb orb-2" aria-hidden="true"></div>
+  <div class="glow-orb orb-3" aria-hidden="true"></div>
+  <div class="code-symbols" id="codeSymbols" aria-hidden="true"></div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="toast" id="streakToast" aria-live="polite"></div>
+
+  <div class="quiz-container">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-code"></i></div>
+      <h1><span class="html-color">HTML</span><span class="amp">&</span><span class="css-color">CSS</span></h1>
+      <p>How well do you know the building blocks of the web?</p>
+    </div>
+    <div class="card" id="card" role="main"></div>
+  </div>
+
+<script>
+  // Floating code symbols
+  (function() {
+    var container = document.getElementById('codeSymbols');
+    var symbols = ['&lt;&gt;', '&lt;/&gt;', '{ }', '#id', '.class', 'flex', 'grid', '::before', 'px', 'rem', 'z-index', 'display', 'position', 'margin', 'padding', 'href', 'src', 'alt', 'rgba', 'nth-child'];
+    for (var i = 0; i < 18; i++) {
+      var el = document.createElement('span');
+      el.className = 'code-sym';
+      el.textContent = symbols[i % symbols.length];
+      el.style.left = (5 + (i / 18) * 90) + '%';
+      el.style.top = (10 + Math.random() * 80) + '%';
+      el.style.animationDuration = (3 + Math.random() * 3) + 's';
+      el.style.animationDelay = (-Math.random() * 4) + 's';
+      el.style.fontSize = (0.9 + Math.random() * 0.8) + 'rem';
+      container.appendChild(el);
+    }
+  })();
+
+  // Quiz data
+  var quizData = [
+    {
+      category: "HTML", tagClass: "tag-html", icon: "fa-brands fa-html5",
+      question: "Which HTML element is used to define the largest heading?",
+      options: ["&lt;heading&gt;", "&lt;h6&gt;", "&lt;h1&gt;", "&lt;head&gt;"],
+      answer: 2,
+      explanation: "&lt;h1&gt; defines the largest heading. &lt;head&gt; contains metadata, not visible content."
+    },
+    {
+      category: "CSS", tagClass: "tag-css", icon: "fa-brands fa-css3-alt",
+      question: "Which CSS property changes the text color of an element?",
+      options: ["font-color", "text-color", "color", "foreground"],
+      answer: 2,
+      explanation: "The 'color' property sets text color. There is no 'font-color' or 'text-color' in CSS."
+    },
+    {
+      category: "HTML", tagClass: "tag-html", icon: "fa-brands fa-html5",
+      question: "What does the 'alt' attribute on an &lt;img&gt; tag provide?",
+      options: ["A tooltip on hover", "Alternative text for screen readers and when image fails", "A caption below the image", "The image file path"],
+      answer: 1,
+      explanation: "The 'alt' attribute provides alternative text used by screen readers and shown when image cannot load."
+    },
+    {
+      category: "CSS", tagClass: "tag-css", icon: "fa-brands fa-css3-alt",
+      question: "What is the default value of the 'position' property?",
+      options: ["relative", "absolute", "static", "fixed"],
+      answer: 2,
+      explanation: "'static' is the default. Elements flow normally and ignore top/left/right/bottom."
+    },
+    {
+      category: "HTML", tagClass: "tag-html", icon: "fa-brands fa-html5",
+      question: "Which is a semantic container for navigation links?",
+      options: ["&lt;div class=&quot;nav&quot;&gt;", "&lt;navigation&gt;", "&lt;nav&gt;", "&lt;menu&gt;"],
+      answer: 2,
+      explanation: "&lt;nav&gt; is a semantic HTML5 element for navigation blocks."
+    },
+    {
+      category: "CSS", tagClass: "tag-css", icon: "fa-brands fa-css3-alt",
+      question: "Which unit is relative to the font-size of the root element?",
+      options: ["em", "rem", "px", "vh"],
+      answer: 1,
+      explanation: "'rem' is relative to root font-size. 'em' is relative to the parent's font-size."
+    },
+    {
+      category: "HTML", tagClass: "tag-html", icon: "fa-brands fa-html5",
+      question: "Which attribute specifies character encoding for an HTML document?",
+      options: ["charset", "encoding", "lang", "meta-charset"],
+      answer: 0,
+      explanation: "The 'charset' attribute inside &lt;meta&gt; declares encoding, typically UTF-8."
+    },
+    {
+      category: "CSS", tagClass: "tag-css", icon: "fa-brands fa-css3-alt",
+      question: "What does 'display: flex' do to its children?",
+      options: ["Hides them", "Makes them inline", "Lays them out along a main axis", "Stacks them vertically only"],
+      answer: 2,
+      explanation: "Flexbox lays children along a main axis (row by default) and a cross axis."
+    },
+    {
+      category: "HTML", tagClass: "tag-html", icon: "fa-brands fa-html5",
+      question: "Which input type shows a color picker in supporting browsers?",
+      options: ["&lt;input type=&quot;palette&quot;&gt;", "&lt;input type=&quot;color&quot;&gt;", "&lt;input type=&quot;rgb&quot;&gt;", "&lt;input type=&quot;hex&quot;&gt;"],
+      answer: 1,
+      explanation: "type=\"color\" renders a native color picker. The others are not valid input types."
+    },
+    {
+      category: "CSS", tagClass: "tag-css", icon: "fa-brands fa-css3-alt",
+      question: "Which shorthand property sets margin for all four sides?",
+      options: ["padding", "margin", "spacing", "border-spacing"],
+      answer: 1,
+      explanation: "'margin' accepts 1 to 4 values for top, right, bottom, left in one declaration."
+    },
+    {
+      category: "HTML", tagClass: "tag-html", icon: "fa-brands fa-html5",
+      question: "What is the correct HTML5 doctype declaration?",
+      options: [
+        "&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.01//EN&quot;&gt;",
+        "&lt;!doctype html&gt;",
+        "&lt;!DOCTYPE html&gt;",
+        "&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;"
+      ],
+      answer: 2,
+      explanation: "&lt;!DOCTYPE html&gt; is the standard HTML5 doctype — short and triggers standards mode."
+    },
+    {
+      category: "CSS", tagClass: "tag-css", icon: "fa-brands fa-css3-alt",
+      question: "Which pseudo-class selects an element on mouse hover?",
+      options: [":active", ":focus", ":hover", ":visited"],
+      answer: 2,
+      explanation: ":hover applies styles when the user points to an element."
+    }
+  ];
+
+  var currentIndex = 0, score = 0, streak = 0, maxStreak = 0, answered = false, results = [];
+  var card = document.getElementById('card');
+  var letters = ['A', 'B', 'C', 'D'];
+
+  function showStartScreen() {
+    card.classList.remove('active-glow');
+    card.innerHTML = '<div class="start-screen">'
+      + '<div class="code-deco"><span>&lt;div&gt;</span><span>.flex</span><span>#grid</span></div>'
+      + '<p class="desc">12 questions covering HTML semantics, attributes, and CSS properties, layout, and selectors. Test how deep your frontend fundamentals go.</p>'
+      + '<div class="start-info">'
+      + '<div class="start-info-item"><i class="fa-solid fa-list-ol"></i> 12 Questions</div>'
+      + '<div class="start-info-item"><i class="fa-solid fa-clock"></i> No Time Limit</div>'
+      + '<div class="start-info-item"><i class="fa-solid fa-fire"></i> Streak Bonus</div>'
+      + '</div>'
+      + '<button class="start-btn" id="startBtn" aria-label="Start the quiz">Start Quiz</button></div>';
+    document.getElementById('startBtn').addEventListener('click', startQuiz);
+  }
+
+  function startQuiz() {
+    currentIndex = 0; score = 0; streak = 0; maxStreak = 0; answered = false; results = [];
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    var q = quizData[currentIndex];
+    var progress = (currentIndex / quizData.length) * 100;
+
+    card.classList.add('enter-in');
+    card.classList.remove('active-glow');
+    setTimeout(function() {
+      var h = '';
+      h += '<div class="score-bar">';
+      h += '<div class="score-item"><i class="fa-solid fa-star" style="color:var(--accent)"></i> Score: <span class="val" id="scoreVal">' + score + '</span></div>';
+      h += '<div class="score-item streak"><i class="fa-solid fa-fire"></i> Streak: <span class="val" id="streakVal">' + streak + '</span></div></div>';
+      h += '<div class="progress-wrap"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>';
+      h += '<span class="progress-text">' + (currentIndex + 1) + '/' + quizData.length + '</span></div>';
+      h += '<div class="category-tag ' + q.tagClass + '"><i class="' + q.icon + '"></i> ' + q.category + '</div>';
+      h += '<p class="question-text">' + q.question + '</p>';
+      h += '<ul class="options-list" role="list">';
+      for (var i = 0; i < q.options.length; i++) {
+        h += '<li><button class="option-btn" data-index="' + i + '" aria-label="Option ' + letters[i] + '">';
+        h += '<span class="option-letter">' + letters[i] + '</span><span>' + q.options[i] + '</span></button></li>';
+      }
+      h += '</ul><div class="feedback" id="feedback"></div>';
+      h += '<button class="next-btn" id="nextBtn">' + (currentIndex < quizData.length - 1 ? 'Next Question' : 'See Results') + '</button>';
+      card.innerHTML = h;
+
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          card.classList.remove('enter-in');
+          card.classList.add('active-glow');
+        });
+      });
+      requestAnimationFrame(function() {
+        var fill = document.getElementById('progressFill');
+        if (fill) fill.style.width = progress + '%';
+      });
+
+      var btns = document.querySelectorAll('.option-btn');
+      for (var j = 0; j < btns.length; j++) {
+        (function(idx, btn) {
+          btn.addEventListener('click', function(e) {
+            var rect = btn.getBoundingClientRect();
+            var ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            var size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+            ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+            btn.appendChild(ripple);
+            setTimeout(function() { ripple.remove(); }, 600);
+            handleAnswer(idx);
+          });
+        })(j, btns[j]);
+      }
+      document.getElementById('nextBtn').addEventListener('click', goNext);
+    }, 300);
+  }
+
+  function handleAnswer(selected) {
+    if (answered) return;
+    answered = true;
+    var q = quizData[currentIndex];
+    var isCorrect = selected === q.answer;
+    var buttons = document.querySelectorAll('.option-btn');
+    var feedback = document.getElementById('feedback');
+
+    for (var i = 0; i < buttons.length; i++) {
+      if (i === q.answer) buttons[i].classList.add('correct');
+      else if (i === selected && !isCorrect) buttons[i].classList.add('wrong');
+      else buttons[i].classList.add('disabled');
+    }
+
+    var scoreEl = document.getElementById('scoreVal');
+    var streakEl = document.getElementById('streakVal');
+
+    if (isCorrect) {
+      score++; streak++;
+      if (streak > maxStreak) maxStreak = streak;
+      feedback.className = 'feedback correct-fb show';
+      feedback.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Correct! ' + q.explanation + '</span>';
+      if (streak >= 3) showStreakToast(streak);
+    } else {
+      streak = 0;
+      feedback.className = 'feedback wrong-fb show';
+      feedback.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> <span>Wrong. ' + q.explanation + '</span>';
+    }
+
+    results.push({ correct: isCorrect, question: q.question });
+
+    if (scoreEl) { scoreEl.textContent = score; scoreEl.classList.add('bump'); setTimeout(function() { scoreEl.classList.remove('bump'); }, 350); }
+    if (streakEl) { streakEl.textContent = streak; streakEl.classList.add('bump'); setTimeout(function() { streakEl.classList.remove('bump'); }, 350); }
+
+    document.getElementById('nextBtn').classList.add('show');
+  }
+
+  function goNext() {
+    card.classList.add('exit-out');
+    card.classList.remove('active-glow');
+    setTimeout(function() {
+      card.classList.remove('exit-out');
+      currentIndex++;
+      if (currentIndex < quizData.length) renderQuestion();
+      else showResults();
+    }, 350);
+  }
+
+  function showResults() {
+    var pct = Math.round((score / quizData.length) * 100);
+    var icon, title, subtitle;
+    if (pct === 100)      { icon = '<i class="fa-solid fa-crown" style="color:var(--accent)"></i>'; title = 'Flawless'; subtitle = 'You have mastered HTML & CSS fundamentals.'; }
+    else if (pct >= 80)   { icon = '<i class="fa-solid fa-trophy" style="color:var(--correct)"></i>'; title = 'Excellent'; subtitle = 'Strong frontend knowledge across the board.'; }
+    else if (pct >= 60)   { icon = '<i class="fa-solid fa-thumbs-up" style="color:var(--accent2)"></i>'; title = 'Solid'; subtitle = 'Good foundation — a few gaps to polish.'; }
+    else if (pct >= 40)   { icon = '<i class="fa-solid fa-book-open" style="color:var(--accent)"></i>'; title = 'Keep Learning'; subtitle = 'Review the basics and try again.'; }
+    else                  { icon = '<i class="fa-solid fa-rotate-right" style="color:var(--wrong)"></i>'; title = 'Time to Study'; subtitle = 'Read up on HTML & CSS and come back stronger.'; }
+
+    card.classList.add('enter-in');
+    setTimeout(function() {
+      var h = '<div class="result-screen">';
+      h += '<span class="result-icon">' + icon + '</span>';
+      h += '<h2 class="result-title">' + title + '</h2>';
+      h += '<p class="result-subtitle">' + subtitle + '</p>';
+      h += '<div class="result-stats">';
+      h += '<div class="stat-box accent"><div class="stat-val">' + pct + '%</div><div class="stat-label">Accuracy</div></div>';
+      h += '<div class="stat-box green"><div class="stat-val">' + score + '</div><div class="stat-label">Correct</div></div>';
+      h += '<div class="stat-box red"><div class="stat-val">' + (quizData.length - score) + '</div><div class="stat-label">Wrong</div></div></div>';
+      if (maxStreak >= 2) h += '<div class="streak-badge"><i class="fa-solid fa-fire"></i> Best streak: ' + maxStreak + ' in a row</div>';
+      h += '<p class="review-title">Question Review</p><div class="review-list">';
+      for (var i = 0; i < results.length; i++) {
+        var cls = results[i].correct ? 'r-correct' : 'r-wrong';
+        var ico = results[i].correct ? 'fa-check' : 'fa-xmark';
+        h += '<div class="review-item ' + cls + '"><i class="fa-solid ' + ico + '"></i><span>' + (i + 1) + '. ' + results[i].question + '</span></div>';
+      }
+      h += '</div><button class="restart-btn" id="restartBtn" aria-label="Restart the quiz">Play Again</button></div>';
+      card.innerHTML = h;
+
+      requestAnimationFrame(function() { requestAnimationFrame(function() { card.classList.remove('enter-in'); }); });
+
+      document.getElementById('restartBtn').addEventListener('click', function() {
+        card.classList.add('exit-out');
+        setTimeout(function() { card.classList.remove('exit-out'); showStartScreen(); }, 350);
+      });
+
+      if (pct >= 70) launchConfetti();
+    }, 300);
+  }
+
+  function showStreakToast(count) {
+    var toast = document.getElementById('streakToast');
+    toast.textContent = count + ' in a row!';
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 1800);
+  }
+
+  function launchConfetti() {
+    var canvas = document.getElementById('confetti-canvas');
+    var ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var colors = ['#00e89d', '#00c4ff', '#ff6b3d', '#ff4d6a', '#ededf0', '#f7c948'];
+    var pieces = [];
+    for (var i = 0; i < 120; i++) {
+      pieces.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height / 2,
+        w: Math.random() * 10 + 4, h: Math.random() * 6 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4,
+        rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.2,
+        opacity: 1, gravity: 0.25 + Math.random() * 0.1
+      });
+    }
+    var frame = 0, maxFrames = 140;
+    function animate() {
+      if (frame > maxFrames) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i = 0; i < pieces.length; i++) {
+        var p = pieces[i];
+        p.x += p.vx; p.vy += p.gravity; p.y += p.vy; p.vx *= 0.99; p.rot += p.rotSpeed;
+        if (frame > maxFrames - 35) p.opacity = Math.max(0, p.opacity - 0.03);
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      }
+      frame++; requestAnimationFrame(animate);
+    }
+    animate();
+  }
+
+  window.addEventListener('resize', function() {
+    var c = document.getElementById('confetti-canvas');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (answered && (e.key === 'Enter' || e.key === ' ')) {
+      var nb = document.getElementById('nextBtn');
+      if (nb && nb.classList.contains('show')) { e.preventDefault(); goNext(); }
+      return;
+    }
+    var km = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+    var idx = km[e.key.toLowerCase()];
+    if (idx !== undefined && !answered) {
+      var bs = document.querySelectorAll('.option-btn');
+      if (bs[idx]) bs[idx].click();
+    }
+  });
+
+  showStartScreen();
+</script>
+</body>
+</html>
